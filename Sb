@@ -229,11 +229,13 @@ task.spawn(function()
 			if Equip("Gelatin") then fireproximityprompt(CookPrompt,0) task.wait(61) end
 			if Equip("Empty Bag") then fireproximityprompt(CookPrompt,0) end
 
-			tweenWithInfo(BuyProductsCF)
-			Equip("Small Marshmallow Bag")
-			or Equip("Medium Marshmallow Bag")
-			or Equip("Large Marshmallow Bag")
-			fireproximityprompt(SellPrompt,0)
+			tweenWithInfo(BuyProductsCF)if not Equip("Small Marshmallow Bag") then
+	if not Equip("Medium Marshmallow Bag") then
+		Equip("Large Marshmallow Bag")
+	end
+end
+
+fireproximityprompt(SellPrompt, 0)
 		end
 		task.wait(0.1)
 	end
