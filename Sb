@@ -1,0 +1,245 @@
+-- =========================
+-- VillainHub | South Bronx Standalone
+-- =========================
+repeat task.wait() until game:IsLoaded()
+
+-- SERVICES
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+-- CHARACTER
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+local humanoid = char:WaitForChild("Humanoid")
+
+player.CharacterAdded:Connect(function(c)
+	char = c
+	hrp = char:WaitForChild("HumanoidRootPart")
+	humanoid = char:WaitForChild("Humanoid")
+end)
+
+-- =========================
+-- TWEEN SYSTEM (USED BY ALL)
+-- =========================
+local tweenInfo = TweenInfo.new(12, Enum.EasingStyle.Linear, Enum.EasingDirection.Out)
+
+local function tweenWithInfo(cf)
+	local tween = TweenService:Create(hrp, tweenInfo, {CFrame = cf})
+	tween:Play()
+	while tween.PlaybackState ~= Enum.PlaybackState.Completed do
+		task.wait()
+	end
+end
+
+-- =========================
+-- SOUTH BRONX LOCATIONS
+-- =========================
+local SouthBronxLocations = {
+	["Main Gun Store 🔫"] = CFrame.new(219, 6, -158),
+	["Black Market 💹"] = CFrame.new(671, 6, 251),
+	["DealerShip 🚗"] = CFrame.new(738, 6, 439),
+	["DealerShip Apartments 🌇"] = CFrame.new(717, 5, 548),
+	["Clothes Store 👕"] = CFrame.new(-197, 6, -74),
+	["Box Job Apartments 📦"] = CFrame.new(-527, 6, 142),
+	["Bank 💳"] = CFrame.new(-47, 6, -340),
+	["Fake ID Seller 🎫"] = CFrame.new(219, 6, -331),
+	["DOA Turf 🔴"] = CFrame.new(-335, 6, -415),
+	["OGZ Turf 🟣"] = CFrame.new(125, 6, -466),
+	["YGZ Turf 🟢"] = CFrame.new(3, 6, 223),
+	["Studio 🎙"] = CFrame.new(522, 6, -26),
+	["Shoe Store 👟"] = CFrame.new(525, 7, -184),
+	["Second Gun Store 🔫"] = CFrame.new(-459, 6, 328),
+	["Exclusive Gun Store 🔫"] = CFrame.new(1131, 4, 173)
+}
+
+-- =========================
+-- ORION GUI
+-- =========================
+local OrionLib = loadstring(game:HttpGet(
+	"https://raw.githubusercontent.com/jensonhirst/Orion/main/source"
+))()
+
+local Window = OrionLib:MakeWindow({
+	Name = "VillainHub | South Bronx",
+	SaveConfig = true,
+	ConfigFolder = "VillainHub_SB"
+})
+
+-- =========================
+-- TELEPORT TAB
+-- =========================
+local TeleportTab = Window:MakeTab({Name="Teleport", Icon="rbxassetid://4483345998"})
+
+local options = {"None"}
+for name,_ in pairs(SouthBronxLocations) do
+	table.insert(options, name)
+end
+
+TeleportTab:AddDropdown({
+	Name="Teleport",
+	Default="None",
+	Options=options,
+	Callback=function(v)
+		if v ~= "None" then
+			tweenWithInfo(SouthBronxLocations[v])
+		end
+	end
+})
+
+-- =========================
+-- ESP TAB (OUTLINE BOX)
+-- =========================
+local ESPTab = Window:MakeTab({Name="ESP", Icon="rbxassetid://4483345998"})
+local ESPEnabled = false
+local ESPBoxes = {}
+
+ESPTab:AddToggle({
+	Name="Enable ESP",
+	Default=false,
+	Callback=function(v)
+		ESPEnabled = v
+	end
+})
+
+RunService.RenderStepped:Connect(function()
+	for _,plr in pairs(Players:GetPlayers()) do
+		if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+			local hrpT = plr.Character.HumanoidRootPart
+			if ESPEnabled then
+				if not ESPBoxes[plr] then
+					local box = Drawing.new("Square")
+					box.Thickness = 2
+					box.Filled = false
+					box.Color = Color3.fromRGB(255,0,0)
+					ESPBoxes[plr] = box
+				end
+				local pos, onscreen = workspace.CurrentCamera:WorldToViewportPoint(hrpT.Position)
+				if onscreen then
+					ESPBoxes[plr].Size = Vector2.new(35,35)
+					ESPBoxes[plr].Position = Vector2.new(pos.X-18,pos.Y-18)
+					ESPBoxes[plr].Visible = true
+				else
+					ESPBoxes[plr].Visible = false
+				end
+			elseif ESPBoxes[plr] then
+				ESPBoxes[plr]:Remove()
+				ESPBoxes[plr] = nil
+			end
+		end
+	end
+end)
+
+-- =========================
+-- AUTO FARM TAB
+-- =========================
+local AutofarmTab = Window:MakeTab({Name="Auto Farm", Icon="rbxassetid://4483345998"})
+
+----------------------------------------------------------------
+-- BOX AUTOFARM
+----------------------------------------------------------------
+getgenv().BoxFarm = false
+
+AutofarmTab:AddToggle({
+	Name="Box Autofarm",
+	Default=false,
+	Callback=function(v)
+		getgenv().BoxFarm = v
+	end
+})
+
+local boxStart = CFrame.new(-552.0956,3.53,-84.45)
+local boxTarget = CFrame.new(-401.14,3.36,-70.97)
+
+local boxProx1 = workspace.PlaceHere.Attachment.ProximityPrompt
+local boxProx2 = workspace.cratetruck2.Model.ClickBox.Attachment.ProximityPrompt
+boxProx1.HoldDuration = 0
+boxProx2.HoldDuration = 0
+
+task.spawn(function()
+	while true do
+		if getgenv().BoxFarm then
+			tweenWithInfo(boxStart)
+			if not getgenv().BoxFarm then continue end
+			fireproximityprompt(boxProx1,0)
+
+			tweenWithInfo(boxTarget)
+			if not getgenv().BoxFarm then continue end
+			fireproximityprompt(boxProx2,0)
+		end
+		task.wait(0.1)
+	end
+end)
+
+----------------------------------------------------------------
+-- MARSH FARM
+----------------------------------------------------------------
+getgenv().MarshFarm = false
+
+AutofarmTab:AddToggle({
+	Name="Marsh Farm",
+	Default=false,
+	Callback=function(v)
+		getgenv().MarshFarm = v
+	end
+})
+
+local BuyProductsCF = CFrame.new(510.7778,3.5872,599.1857)
+local BuyHouseCF = CFrame.new(1108.2331,10.7941,451.8186)
+local CookPotCF = CFrame.new(1142.4928,10.1050,452.5984)
+
+local StoreRemote = ReplicatedStorage.RemoteEvents.StorePurchase
+local HousePrompt = workspace.Map.APTS.WH1.Board.backboard.ProximityPrompt
+local CookPrompt = workspace.Map.Houses.WH1.Interior["Cooking Pot"].Attachment.ProximityPrompt
+local SellPrompt = workspace.Folders.NPCs["Lamont Bell"].UpperTorso.ProximityPrompt
+
+HousePrompt.HoldDuration = 0
+CookPrompt.HoldDuration = 0
+SellPrompt.HoldDuration = 0
+
+local function Equip(name)
+	local bp = player.Backpack
+	if bp:FindFirstChild(name) then
+		bp[name].Parent = char
+		task.wait(0.1)
+		return true
+	end
+end
+
+task.spawn(function()
+	while true do
+		if getgenv().MarshFarm then
+			tweenWithInfo(BuyProductsCF)
+			StoreRemote:FireServer("Water")
+			StoreRemote:FireServer("Sugar Block Bag")
+			StoreRemote:FireServer("Gelatin")
+
+			tweenWithInfo(BuyHouseCF)
+			task.wait(0.2)
+			fireproximityprompt(HousePrompt,0)
+
+			tweenWithInfo(CookPotCF)
+
+			if Equip("Water") then fireproximityprompt(CookPrompt,0) task.wait(20) end
+			if Equip("Sugar Block Bag") then fireproximityprompt(CookPrompt,0) end
+			if Equip("Gelatin") then fireproximityprompt(CookPrompt,0) task.wait(61) end
+			if Equip("Empty Bag") then fireproximityprompt(CookPrompt,0) end
+
+			tweenWithInfo(BuyProductsCF)
+			Equip("Small Marshmallow Bag")
+			or Equip("Medium Marshmallow Bag")
+			or Equip("Large Marshmallow Bag")
+			fireproximityprompt(SellPrompt,0)
+		end
+		task.wait(0.1)
+	end
+end)
+
+
+
+
+OrionLib:Init()
